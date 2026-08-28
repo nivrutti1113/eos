@@ -17,7 +17,13 @@ typedef struct {
 int eos_gps_parse_gprmc(const char *nmea, eos_gps_data_t *data) {
     if (!nmea || !data) return -1;
     if (strncmp(nmea, "$GPRMC", 6) != 0) return -1;
-    
+
+    /* GPRMC does not carry altitude or satellite count —
+     * initialize to safe/unknown defaults so callers never see
+     * uninitialized memory. */
+    data->altitude = 0.0f;
+    data->satellites = -1;
+
     char buf[128];
     strncpy(buf, nmea, sizeof(buf)-1);
     buf[sizeof(buf)-1] = '\0';
